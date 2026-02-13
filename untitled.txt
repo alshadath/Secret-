@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes">
+    <title>💖 Valentine · NO button runs (mobile ready) 💖</title>
+    <style>
+        /* Mobile first, robust & playful */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            min-height: 100vh;
+            background: linear-gradient(145deg, #ffd9e8 0%, #ffb6c9 100%);
+            font-family: 'Segoe UI', 'Poppins', -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0;
+            padding: 10px;
+            position: relative;
+            touch-action: pan-y pinch-zoom; /* smooth touch, no interference */
+        }
+
+        /* floating hearts background (gentle) */
+        body::before {
+            content: "❤️🧡💛💚💙💜🖤🤍🤎❤️";
+            position: absolute;
+            top: 10px;
+            left: 0;
+            width: 100%;
+            font-size: 32px;
+            color: rgba(255, 200, 220, 0.3);
+            white-space: nowrap;
+            pointer-events: none;
+            animation: floatHearts 24s linear infinite;
+            z-index: 0;
+            opacity: 0.5;
+        }
+
+        @keyframes floatHearts {
+            0% { transform: translateX(-20%); }
+            100% { transform: translateX(110%); }
+        }
+
+        .card {
+            background: rgba(255, 245, 250, 0.8);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border-radius: 48px 48px 60px 60px;
+            box-shadow: 0 25px 40px -10px rgba(190, 60, 100, 0.5), 0 4px 0 4px #fff9fb inset, 0 0 0 3px #ffb8cf;
+            padding: 1.8rem 1.2rem 2rem;
+            max-width: 480px;
+            width: 100%;
+            text-align: center;
+            position: relative;
+            z-index: 10;
+            border: 3px solid white;
+        }
+
+        h1 {
+            font-size: 2.4rem;
+            font-weight: 800;
+            color: #b02b4a;
+            text-shadow: 2px 2px 0 #ffe5ed, 5px 5px 0 rgba(255, 120, 160, 0.3);
+            margin-bottom: 8px;
+            line-height: 1.3;
+            word-break: break-word;
+        }
+
+        .valentine-gif {
+            font-size: 4rem;
+            line-height: 1.2;
+            filter: drop-shadow(0 6px 10px #ff9eb5);
+            margin: 15px 0 5px;
+            background: rgba(255, 255, 255, 0.4);
+            border-radius: 80px;
+            padding: 15px 10px;
+        }
+
+        .question {
+            font-size: 1.9rem;
+            font-weight: 600;
+            color: #9d1e40;
+            background: #fff0f7e5;
+            display: inline-block;
+            padding: 0.3rem 1.5rem;
+            border-radius: 50px;
+            margin: 16px 0 20px;
+            border: 3px dashed #ff87aa;
+            box-shadow: 0 4px 10px #ffb0c3;
+            backdrop-filter: blur(2px);
+        }
+
+        /* Button panel – relative for absolute moving button */
+        .button-panel {
+            position: relative;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: center;
+            gap: 25px;
+            margin: 30px 0 15px;
+            min-height: 180px;
+            width: 100%;
+            touch-action: pan-x pan-y; /* allow page scroll if needed, but we control button */
+        }
+
+        .yes-btn {
+            background: #ff3166;
+            border: none;
+            color: white;
+            font-size: 2.2rem;
+            font-weight: 800;
+            padding: 18px 30px;
+            border-radius: 60px;
+            cursor: pointer;
+            box-shadow: 0 14px 0 #a81e40, 0 8px 25px #ff7a9e;
+            transition: all 0.1s ease;
+            border: 3px solid #ffdeec;
+            transform: translateY(0);
+            letter-spacing: 1px;
+            min-width: 180px;
+            flex: 0 1 auto;
+            -webkit-touch-callout: none;
+        }
+
+        .yes-btn:active {
+            transform: translateY(8px);
+            box-shadow: 0 6px 0 #a81e40, 0 10px 25px #ff7a9e;
+        }
+
+        /* The shy NO button – absolute once moved, but initial flex */
+        .no-btn {
+            background: #4a4e62;
+            border: 3px solid #ffbed3;
+            color: white;
+            font-weight: 800;
+            font-size: 2.2rem;
+            padding: 18px 30px;
+            border-radius: 60px;
+            cursor: pointer;
+            box-shadow: 0 12px 0 #2b2f3a, 0 6px 18px #8e6f82;
+            transition: left 0.25s cubic-bezier(0.2, 0.9, 0.3, 1.2), top 0.25s cubic-bezier(0.2, 0.9, 0.3, 1.2), background 0.2s, box-shadow 0.1s;
+            position: relative; /* becomes absolute after first move */
+            margin: 0;
+            min-width: 180px;
+            flex: 0 1 auto;
+            -webkit-touch-callout: none;
+            touch-action: none;       /* prevent default touch actions like scroll on button */
+            user-select: none;
+        }
+
+        /* when absolute positioned (after first evade) we remove flex and set left/top */
+        .no-btn.moving-absolute {
+            position: absolute !important;
+            margin: 0;
+            flex: none;
+        }
+
+        .response-message {
+            font-size: 1.8rem;
+            color: #ac2f55;
+            min-height: 5rem;
+            margin: 25px 0 15px;
+            font-weight: 600;
+            background: rgba(255, 245, 235, 0.8);
+            border-radius: 50px;
+            padding: 18px 15px;
+            border: 3px solid white;
+            backdrop-filter: blur(3px);
+            word-break: break-word;
+            box-shadow: 0 4px 10px #fbaac0;
+        }
+
+        .footer-note {
+            color: #c64b72;
+            margin-top: 15px;
+            font-size: 1.2rem;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .heartbeat {
+            display: inline-block;
+            animation: heartbeat 1.4s infinite;
+        }
+
+        @keyframes heartbeat {
+            0% { transform: scale(1); }
+            25% { transform: scale(1.2); }
+            35% { transform: scale(1); }
+            45% { transform: scale(1.1); }
+            55% { transform: scale(1); }
+        }
+
+        /* larger tap targets for mobile */
+        @media (max-width: 420px) {
+            h1 { font-size: 2rem; }
+            .question { font-size: 1.6rem; }
+            .yes-btn, .no-btn {
+                font-size: 2rem;
+                padding: 16px 20px;
+                min-width: 150px;
+            }
+            .valentine-gif { font-size: 3.5rem; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="card" id="mainCard">
+    <h1>💘 Will you be <br>my Valentine? 💘</h1>
+
+    <div class="valentine-gif">
+        🧸❤️🐻  (｡♥‿♥｡)  🐻❤️🧸
+    </div>
+
+    <div class="question">
+        ✨ you + me = 💕 ✨
+    </div>
+
+    <div class="button-panel" id="buttonPanel">
+        <!-- YES button (always there, always reliable) -->
+        <button class="yes-btn" id="yesBtn">YES 💖</button>
+        <!-- NO button: runs away on touch/hover -->
+        <button class="no-btn" id="noBtn">NO 😈</button>
+    </div>
+
+    <div class="response-message" id="responseMsg">
+        💬 tap YES to make my heart flutter!
+    </div>
+
+    <div class="footer-note">
+        <span class="heartbeat">❤️</span> the NO button is super shy <span class="heartbeat">❤️</span>
+    </div>
+</div>
+
+<script>
+    (function() {
+        // --- mobile-optimized moving NO button ---
+
+        const yesBtn = document.getElementById('yesBtn');
+        const noBtn = document.getElementById('noBtn');
+        const responseMsg = document.getElementById('responseMsg');
+        const buttonPanel = document.getElementById('buttonPanel');
+        let positiveAnswered = false;
+
+        // cheeky messages for mobile users
+        const cheekyMessages = [
+            "😝 can't tap NO that easy!",
+            "🚀 NO says: zoom away!",
+            "🍭 try the YES button instead!",
+            "✨ almost... but NO escapes!",
+            "💘 YES is waiting for you",
+            "🌹 stop chasing me!",
+            "😜 nope, not today!",
+            "🎈 too slow!",
+            "💞 click YES, you know you want to",
+            "🍬 NO is on the run!"
+        ];
+
+        // Function to move the NO button to a random spot INSIDE panel (mobile friendly)
+        function moveNoButton() {
+            if (positiveAnswered) return;
+
+            // Ensure panel is relative (needed for absolute positioning)
+            if (getComputedStyle(buttonPanel).position !== 'relative') {
+                buttonPanel.style.position = 'relative';
+            }
+
+            // If button is not absolute yet, make it absolute and store its position
+            if (!noBtn.classList.contains('moving-absolute')) {
+                noBtn.classList.add('moving-absolute');
+                // Get its current offset relative to panel
+                const currentLeft = noBtn.offsetLeft;
+                const currentTop = noBtn.offsetTop;
+                noBtn.style.left = currentLeft + 'px';
+                noBtn.style.top = currentTop + 'px';
+                // remove any flex/margin interference
+                noBtn.style.margin = '0';
+            }
+
+            // get panel and button dimensions
+            const panelRect = buttonPanel.getBoundingClientRect();
+            const btnRect = noBtn.getBoundingClientRect();
+
+            // max positions so button stays fully inside panel with margin (8px safe)
+            const maxLeft = panelRect.width - btnRect.width - 8;
+            const maxTop = panelRect.height - btnRect.height - 8;
+            const minLeft = 8;
+            const minTop = 8;
+
+            // if panel too small, just keep inside
+            if (maxLeft < minLeft || maxTop < minTop) return;
+
+            // current left/top as numbers (fallback to 20)
+            let currentLeft = parseFloat(noBtn.style.left);
+            let currentTop = parseFloat(noBtn.style.top);
+            if (isNaN(currentLeft)) currentLeft = minLeft;
+            if (isNaN(currentTop)) currentTop = minTop;
+
+            // generate random jump (big enough to feel like escape on mobile)
+            let deltaX = (Math.random() * 160) - 80; // -80 to 80
+            let deltaY = (Math.random() * 140) - 70; // -70 to 70
+
+            // avoid tiny moves (add extra push if too small)
+            if (Math.abs(deltaX) < 30) deltaX = deltaX + (deltaX > 0 ? 60 : -60);
+            if (Math.abs(deltaY) < 30) deltaY = deltaY + (deltaY > 0 ? 50 : -50);
+
+            let newLeft = currentLeft + deltaX;
+            let newTop = currentTop + deltaY;
+
+            // clamp to panel boundaries
+            newLeft = Math.min(maxLeft, Math.max(minLeft, newLeft));
+            newTop = Math.min(maxTop, Math.max(minTop, newTop));
+
+            noBtn.style.left = newLeft + 'px';
+            noBtn.style.top = newTop + 'px';
+
+            // show random cheeky message (but keep it light)
+            if (!positiveAnswered) {
+                const idx = Math.floor(Math.random() * cheekyMessages.length);
+                responseMsg.textContent = '💬 ' + cheekyMessages[idx];
+            }
+        }
+
+        // escape from touch (mobile main event)
+        noBtn.addEventListener('touchstart', function(e) {
+            if (positiveAnswered) return;
+            e.preventDefault();      // prevent any highlight or click
+            e.stopPropagation();      // avoid bubbling
+            moveNoButton();
+        }, { passive: false, capture: true });
+
+        // also on mouse enter for desktop and hybrid devices
+        noBtn.addEventListener('mouseenter', function(e) {
+            if (positiveAnswered) return;
+            moveNoButton();
+        });
+
+        // if somehow they manage to click/tap (after move) - prevent and move again
+        noBtn.addEventListener('click', function(e) {
+            if (positiveAnswered) return;
+            e.preventDefault();
+            e.stopPropagation();
+            moveNoButton();
+            responseMsg.textContent = '💬 😂 nice try! tap YES!';
+        });
+
+        // extra safety: move on touch move? but we stick with touchstart
+
+        // YES button handler (with celebration)
+        function handleYes() {
+            if (positiveAnswered) return;
+            positiveAnswered = true;
+
+            // Disable NO button (but keep visible, change style)
+            noBtn.classList.remove('moving-absolute');
+            noBtn.style.position = 'relative';
+            noBtn.style.left = 'auto';
+            noBtn.style.top = 'auto';
+            noBtn.style.margin = '0';
+            noBtn.style.transform = 'scale(0.95)';
+            noBtn.style.opacity = '0.8';
+            noBtn.style.pointerEvents = 'none';
+            noBtn.style.background = '#b290a7';
+            noBtn.style.boxShadow = '0 8px 0 #5f4b57';
+            noBtn.style.border = '3px solid #ffeef4';
+            noBtn.textContent = '💞 YES won 💞';
+            noBtn.style.fontSize = '1.9rem';
+
+            // Celebrate YES button
+            yesBtn.style.transform = 'scale(1.08)';
+            yesBtn.style.background = '#ff1a53';
+            yesBtn.style.boxShadow = '0 16px 0 #a0173b, 0 10px 30px #ff94b4';
+            yesBtn.textContent = 'YES!! ❤️❤️';
+
+            responseMsg.innerHTML = '💖 YAAAAY! 💖<br>You made this Valentine extra special! 🥰';
+
+            // add falling hearts (simple & mobile friendly)
+            for (let i = 0; i < 14; i++) {
+                setTimeout(() => {
+                    const heartRain = document.createElement('div');
+                    heartRain.innerHTML = ['❤️','🧡','💛','💚','💙','💜','🤍'][Math.floor(Math.random()*7)];
+                    heartRain.style.position = 'fixed';
+                    heartRain.style.left = Math.random() * 100 + '%';
+                    heartRain.style.top = '-20px';
+                    heartRain.style.fontSize = (22 + Math.random() * 28) + 'px';
+                    heartRain.style.opacity = '0.9';
+                    heartRain.style.pointerEvents = 'none';
+                    heartRain.style.zIndex = '9999';
+                    heartRain.style.transition = `transform ${2.5 + Math.random() * 2}s linear`;
+                    heartRain.style.transform = 'translateY(0) rotate(0deg)';
+                    document.body.appendChild(heartRain);
+
+                    // animate down
+                    setTimeout(() => {
+                        if (heartRain) {
+                            heartRain.style.transform = `translateY(120vh) rotate(${Math.random() * 360}deg)`;
+                        }
+                    }, 20);
+
+                    // remove after animation
+                    setTimeout(() => {
+                        if (heartRain.parentNode) heartRain.remove();
+                    }, 4500);
+                }, i * 90);
+            }
+        }
+
+        yesBtn.addEventListener('click', handleYes);
+        yesBtn.addEventListener('touchstart', function(e) {
+            e.preventDefault();  // avoid double handling
+            handleYes();
+        }, { passive: false });
+
+        // On window load, set initial absolute position based on layout (so move starts correctly)
+        window.addEventListener('load', function() {
+            // ensure panel is relative
+            buttonPanel.style.position = 'relative';
+
+            // we don't immediately make it absolute, but we store its initial offset if needed later
+            // But we want the first move to be smooth: we can pre-set left/top based on flex.
+            // However, if we set absolute from start, it may break flex layout. 
+            // Better: keep as flex until first touch. The moveNoButton function will switch to absolute when first called.
+            // That's already handled: class moving-absolute added inside moveNoButton.
+        });
+
+        // reposition on resize to keep inside panel
+        window.addEventListener('resize', function() {
+            if (positiveAnswered) return;
+            if (noBtn.classList.contains('moving-absolute')) {
+                const panelRect = buttonPanel.getBoundingClientRect();
+                const btnRect = noBtn.getBoundingClientRect();
+                const maxLeft = panelRect.width - btnRect.width - 8;
+                const maxTop = panelRect.height - btnRect.height - 8;
+                let left = parseFloat(noBtn.style.left) || 8;
+                let top = parseFloat(noBtn.style.top) || 8;
+
+                left = Math.min(maxLeft, Math.max(8, left));
+                top = Math.min(maxTop, Math.max(8, top));
+                noBtn.style.left = left + 'px';
+                noBtn.style.top = top + 'px';
+            }
+        });
+
+        // extra touchmove on panel to prevent accidental scroll while button fleeing? Not necessary but friendly
+        // also stop propagation on noBtn touchmove to prevent page drag
+        noBtn.addEventListener('touchmove', function(e) {
+            e.preventDefault();  // block scrolling while touching the NO button
+        }, { passive: false });
+
+        // ensure button stays interactive
+    })();
+</script>
+
+<!-- tiny extra style -->
+<style>
+    /* ensure no select on double tap etc */
+    .no-btn, .yes-btn {
+        -webkit-touch-callout: none;
+        -webkit-user-select: none;
+        user-select: none;
+        touch-action: manipulation;
+    }
+    .button-panel {
+        touch-action: pan-y pinch-zoom; /* panel itself can scroll if needed */
+    }
+    /* fix for very small screens */
+    @media (max-width: 360px) {
+        .yes-btn, .no-btn {
+            min-width: 130px;
+            font-size: 1.8rem;
+            padding: 14px 10px;
+        }
+        h1 { font-size: 1.8rem; }
+    }
+    /* heartbeat for footer */
+    .heartbeat {
+        animation: heartbeat 1.4s infinite;
+    }
+</style>
+</body>
+</html>
